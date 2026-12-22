@@ -1,0 +1,6 @@
+name = "urban-lens-ai"
+compatibility_date = "2026-12-22"
+pages_build_output_dir = "."
+
+[ai]
+binding = "AI"

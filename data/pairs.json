@@ -1,0 +1,365 @@
+{
+ "credits": "Urb-i Before | After archive (urb-i.com), images from Google Street View. Used with credit as Urb-i asks.",
+ "pairs": [
+  {
+   "id": "urbi-0064",
+   "name": "Ferenciek tere, Budapest",
+   "country": "HU",
+   "source": "Urb-i Before/After #0064 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0064-before.jpg",
+   "after": "pairs/urbi-0064-after.jpg"
+  },
+  {
+   "id": "urbi-0068",
+   "name": "Amsterdamstraat, Antwerp",
+   "country": "BE",
+   "source": "Urb-i Before/After #0068 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0068-before.jpg",
+   "after": "pairs/urbi-0068-after.jpg"
+  },
+  {
+   "id": "urbi-0164",
+   "name": "Broadway - W 42nd St, New York",
+   "country": "US",
+   "source": "Urb-i Before/After #0164 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0164-before.jpg",
+   "after": "pairs/urbi-0164-after.jpg"
+  },
+  {
+   "id": "urbi-0248",
+   "name": "Gwangjingyo, Seoul",
+   "country": "KR",
+   "source": "Urb-i Before/After #0248 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0248-before.jpg",
+   "after": "pairs/urbi-0248-after.jpg"
+  },
+  {
+   "id": "urbi-0230",
+   "name": "Boulevard Masséna, Paris",
+   "country": "FR",
+   "source": "Urb-i Before/After #0230 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0230-before.jpg",
+   "after": "pairs/urbi-0230-after.jpg"
+  },
+  {
+   "id": "urbi-1233",
+   "name": "Place du Palais, Bordeaux",
+   "country": "FR",
+   "source": "Urb-i Before/After #1233 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1233-before.jpg",
+   "after": "pairs/urbi-1233-after.jpg"
+  },
+  {
+   "id": "urbi-0141",
+   "name": "Fort St, Auckland",
+   "country": "NZ",
+   "source": "Urb-i Before/After #0141 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0141-before.jpg",
+   "after": "pairs/urbi-0141-after.jpg"
+  },
+  {
+   "id": "urbi-1066",
+   "name": "Piazza Roma, Modena",
+   "country": "IT",
+   "source": "Urb-i Before/After #1066 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1066-before.jpg",
+   "after": "pairs/urbi-1066-after.jpg"
+  },
+  {
+   "id": "urbi-0122",
+   "name": "Vester Voldgade, Copenhagen",
+   "country": "DK",
+   "source": "Urb-i Before/After #0122 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0122-before.jpg",
+   "after": "pairs/urbi-0122-after.jpg"
+  },
+  {
+   "id": "urbi-0083",
+   "name": "Av Francisco I. Madero, Mexico City",
+   "country": "MX",
+   "source": "Urb-i Before/After #0083 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0083-before.jpg",
+   "after": "pairs/urbi-0083-after.jpg"
+  },
+  {
+   "id": "urbi-1378",
+   "name": "Jose Ma. Morelos y Pavon, San Luis Potosi",
+   "country": "MX",
+   "source": "Urb-i Before/After #1378 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1378-before.jpg",
+   "after": "pairs/urbi-1378-after.jpg"
+  },
+  {
+   "id": "urbi-0012",
+   "name": "R. Pernambuco - R. Fernandes Tourinho, Belo Horizonte",
+   "country": "BR",
+   "source": "Urb-i Before/After #0012 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0012-before.jpg",
+   "after": "pairs/urbi-0012-after.jpg"
+  },
+  {
+   "id": "urbi-0078",
+   "name": "Richmond Terrace, Melbourne",
+   "country": "AU",
+   "source": "Urb-i Before/After #0078 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0078-before.jpg",
+   "after": "pairs/urbi-0078-after.jpg"
+  },
+  {
+   "id": "urbi-0563",
+   "name": "Rue Victoria, Montreal",
+   "country": "CA",
+   "source": "Urb-i Before/After #0563 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0563-before.jpg",
+   "after": "pairs/urbi-0563-after.jpg"
+  },
+  {
+   "id": "urbi-0096",
+   "name": "Carrer d'Hondures, Barcelona",
+   "country": "ES",
+   "source": "Urb-i Before/After #0096 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0096-before.jpg",
+   "after": "pairs/urbi-0096-after.jpg"
+  },
+  {
+   "id": "urbi-0461",
+   "name": "Calle Preciados, Madrid",
+   "country": "ES",
+   "source": "Urb-i Before/After #0461 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0461-before.jpg",
+   "after": "pairs/urbi-0461-after.jpg"
+  },
+  {
+   "id": "urbi-0759",
+   "name": "Kikar Plumer, Tel Aviv",
+   "country": "IL",
+   "source": "Urb-i Before/After #0759 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0759-before.jpg",
+   "after": "pairs/urbi-0759-after.jpg"
+  },
+  {
+   "id": "urbi-0953",
+   "name": "Van Gogh Walk, London",
+   "country": "UK",
+   "source": "Urb-i Before/After #0953 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0953-before.jpg",
+   "after": "pairs/urbi-0953-after.jpg"
+  },
+  {
+   "id": "urbi-0298",
+   "name": "Hwaseomun-ro, Suwon",
+   "country": "KR",
+   "source": "Urb-i Before/After #0298 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0298-before.jpg",
+   "after": "pairs/urbi-0298-after.jpg"
+  },
+  {
+   "id": "urbi-0087",
+   "name": "Via Amerigo Vespucci, Milan",
+   "country": "IT",
+   "source": "Urb-i Before/After #0087 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0087-before.jpg",
+   "after": "pairs/urbi-0087-after.jpg"
+  },
+  {
+   "id": "urbi-2538",
+   "name": "Praza España, A Coruña",
+   "country": "ES",
+   "source": "Urb-i Before/After #2538 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-2538-before.jpg",
+   "after": "pairs/urbi-2538-after.jpg"
+  },
+  {
+   "id": "urbi-0130",
+   "name": "Bulevardul Ion C. Bratianu, Bucharest",
+   "country": "RO",
+   "source": "Urb-i Before/After #0130 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0130-before.jpg",
+   "after": "pairs/urbi-0130-after.jpg"
+  },
+  {
+   "id": "urbi-0155",
+   "name": "Padre Alonso de Ovalle, Santiago",
+   "country": "CL",
+   "source": "Urb-i Before/After #0155 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0155-before.jpg",
+   "after": "pairs/urbi-0155-after.jpg"
+  },
+  {
+   "id": "urbi-0072",
+   "name": "Coenties Slip, New York",
+   "country": "US",
+   "source": "Urb-i Before/After #0072 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0072-before.jpg",
+   "after": "pairs/urbi-0072-after.jpg"
+  },
+  {
+   "id": "urbi-1027",
+   "name": "1 Chome-21-3 Asakusabashi, Tokyo",
+   "country": "JP",
+   "source": "Urb-i Before/After #1027 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1027-before.jpg",
+   "after": "pairs/urbi-1027-after.jpg"
+  },
+  {
+   "id": "urbi-0002",
+   "name": "Darby St, Auckland",
+   "country": "NZ",
+   "source": "Urb-i Before/After #0002 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0002-before.jpg",
+   "after": "pairs/urbi-0002-after.jpg"
+  },
+  {
+   "id": "urbi-0073",
+   "name": "6 Sierpnia, Lodz",
+   "country": "PL",
+   "source": "Urb-i Before/After #0073 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0073-before.jpg",
+   "after": "pairs/urbi-0073-after.jpg"
+  },
+  {
+   "id": "urbi-2527",
+   "name": "Praza Cruceiro de Canido, Ferrol",
+   "country": "ES",
+   "source": "Urb-i Before/After #2527 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-2527-before.jpg",
+   "after": "pairs/urbi-2527-after.jpg"
+  },
+  {
+   "id": "urbi-0168",
+   "name": "Old Town, London",
+   "country": "UK",
+   "source": "Urb-i Before/After #0168 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0168-before.jpg",
+   "after": "pairs/urbi-0168-after.jpg"
+  },
+  {
+   "id": "urbi-0166",
+   "name": "Venn St, London",
+   "country": "UK",
+   "source": "Urb-i Before/After #0166 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0166-before.jpg",
+   "after": "pairs/urbi-0166-after.jpg"
+  },
+  {
+   "id": "urbi-0135",
+   "name": "Cornmarket St, Cork",
+   "country": "IE",
+   "source": "Urb-i Before/After #0135 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0135-before.jpg",
+   "after": "pairs/urbi-0135-after.jpg"
+  },
+  {
+   "id": "urbi-0343",
+   "name": "Rue du N, Brussels",
+   "country": "BE",
+   "source": "Urb-i Before/After #0343 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0343-before.jpg",
+   "after": "pairs/urbi-0343-after.jpg"
+  },
+  {
+   "id": "urbi-2516",
+   "name": "Praça do Chá Chá Chá, Campos dos Goytacazes",
+   "country": "BR",
+   "source": "Urb-i Before/After #2516 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-2516-before.jpg",
+   "after": "pairs/urbi-2516-after.jpg"
+  },
+  {
+   "id": "urbi-0409",
+   "name": "Kuznetsky Most, Moscow",
+   "country": "RU",
+   "source": "Urb-i Before/After #0409 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0409-before.jpg",
+   "after": "pairs/urbi-0409-after.jpg"
+  },
+  {
+   "id": "urbi-0609",
+   "name": "Krymskaya nab., Moscow",
+   "country": "RU",
+   "source": "Urb-i Before/After #0609 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0609-before.jpg",
+   "after": "pairs/urbi-0609-after.jpg"
+  },
+  {
+   "id": "urbi-1371",
+   "name": "Avenida Independencia, Chihuahua",
+   "country": "MX",
+   "source": "Urb-i Before/After #1371 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1371-before.jpg",
+   "after": "pairs/urbi-1371-after.jpg"
+  },
+  {
+   "id": "urbi-1340",
+   "name": "Avenida Oaxaca - Puebla, Mexico City",
+   "country": "MX",
+   "source": "Urb-i Before/After #1340 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1340-before.jpg",
+   "after": "pairs/urbi-1340-after.jpg"
+  },
+  {
+   "id": "urbi-0162",
+   "name": "Herald Square - W34, New York",
+   "country": "US",
+   "source": "Urb-i Before/After #0162 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0162-before.jpg",
+   "after": "pairs/urbi-0162-after.jpg"
+  },
+  {
+   "id": "urbi-1428",
+   "name": "University Street, Seattle",
+   "country": "US",
+   "source": "Urb-i Before/After #1428 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-1428-before.jpg",
+   "after": "pairs/urbi-1428-after.jpg"
+  },
+  {
+   "id": "urbi-0541",
+   "name": "Marion St, Seattle",
+   "country": "US",
+   "source": "Urb-i Before/After #0541 / Google Street View",
+   "url": "https://www.urb-i.com/before-after",
+   "before": "pairs/urbi-0541-before.jpg",
+   "after": "pairs/urbi-0541-after.jpg"
+  }
+ ]
+}

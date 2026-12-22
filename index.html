@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrbanLens AI (Copy)</title>
+<meta name="description" content="UrbanLens AI is a street auditor: upload a street photo and the AI estimates surfaces, shade, plants, traffic, litter and footpaths, then scores the place through five science lenses (urban heat from EPA data, air pollution against WHO guidelines with a live air-quality lookup, Berlin Biotope Area Factor, MIT Treepedia Green View Index and the MAPS-Mini walking audit). It plans a redesign, checks each change against placement rules, sketches it to scale on the photo and projects the new scores. It also has an AI design audit, a before vs after comparison and a model test against real planner renovations. Asphalt-and-concrete look with a zebra-crossing header.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1efe9,#15181b);--ink:light-dark(#15181b,#eceae4);--paper:light-dark(#fff,#1f2327);--line:light-dark(#d9d5cb,#353a3f);--mute:light-dark(#5b5f64,#a2a6aa);--blue:light-dark(#1f5fbf,#79a8ff);--hot:#ff5a1f;--green:#2f9e4f;--asph:#22262a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--asph);color:#f4f2ec;position:relative;padding-bottom:calc(clamp(28px,4vw,56px) + 26px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#f4f2ec 0 46px,transparent 46px 92px)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(40px,6vw,64px)}
+header p{margin:6px 0 0;max-width:60ch;color:#c9c6bd}
+header nav{display:flex;gap:18px;flex-wrap:wrap}
+header nav a{color:#f4f2ec;font-weight:600;text-decoration:none;border-bottom:2px solid var(--hot);padding-bottom:2px}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>UrbanLens AI</h1>
+      <p>Upload a photo of any street. UrbanLens scores it on heat, air, sustainability, biodiversity and walkability, then plans a redesign and shows how much better the street could be.</p>
+      <p style="margin-top:16px"><a class="btn" href="#lenses" style="background:#f4f2ec;color:#15181b;border-color:#f4f2ec;text-decoration:none">Try it with a street photo</a></p>
+    </div>
+    <nav><a href="#lenses">Try it</a><a href="#demo">Examples</a><a href="#audit">Design audit</a><a href="#compare">Before vs after</a><a href="#test">Model test</a><a href="#method">Method</a></nav>
+  </div>
+</header>
+<style>
+#lenses{background:var(--asph);color:#f4f2ec}
+#lenses h2{font-size:clamp(34px,5vw,52px)}
+#lenses .lede{max-width:76ch;margin:10px 0 0;color:#d8d5cc}
+#lenses a{color:#9cc2ff}
+#lenses .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0 0;padding:0;list-style:none}
+#lenses .steps li{border-top:4px solid var(--green);padding-top:8px;font-size:15px;color:#c9c6bd}
+#lenses .steps b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif;color:#f4f2ec;margin-bottom:2px}
+#lenses button,#lenses .btn{background:#f4f2ec;color:#15181b;border-color:#f4f2ec}
+#lenses button.ghost,#lenses .btn.ghost{background:transparent;color:#f4f2ec}
+#lenses .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:24px}
+#lenses .ctl label.city{display:grid;gap:4px;font-size:14px;color:#c9c6bd}
+#lenses input[type=text]{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid #5b6066;background:#1c2024;color:#f4f2ec;width:min(260px,100%)}
+#lFile{position:absolute;width:1px;height:1px;opacity:0}
+#lPicks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+#lPicks button{min-height:36px;font-size:14px;padding:0 12px}
+#lStatus{min-height:24px;margin-top:12px;color:#c9c6bd}
+#lStatus.err{color:#ff8a5c;font-weight:600}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+@media(max-width:900px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.lstage{position:relative;border-radius:10px;overflow:hidden;background:#0f1214;min-height:220px}
+.lstage canvas{display:block;width:100%;height:auto}
+.lstage .empty{display:grid;place-items:center;min-height:260px;color:#9a9da1;text-align:center;padding:20px}
+#lView{margin-top:10px}
+#lView button{min-height:38px}
+.ltot{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid #f4f2ec;padding-bottom:12px}
+.ltot .big{font:700 clamp(56px,8vw,84px)/1 "Barlow Condensed",sans-serif}
+.ltot .to{color:#7fe09a;font:700 clamp(32px,4vw,44px)/1 "Barlow Condensed",sans-serif}
+.lbars{display:grid;gap:12px;margin-top:14px}
+.lbars .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.lbars .lab span:last-child{color:#c9c6bd;font-weight:500}
+.ltrack{position:relative;height:14px;border-radius:7px;background:#3a3f44;margin-top:4px}
+.ltrack i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.ltrack .af{background:#7fe09a}
+.ltrack .bf{background:#f4f2ec}
+.lkey{display:flex;gap:16px;font-size:13px;color:#c9c6bd;margin-top:10px;flex-wrap:wrap}
+.lkey i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:30px}
+.lcard{background:#1c2024;border-radius:12px;padding:16px;border-top:5px solid var(--c,#7fe09a)}
+.lcard h3{font-size:26px}
+.lcard .src{font-size:13px;color:#a8aba6;margin:2px 0 8px}
+.lcard .sc{font:700 40px/1 "Barlow Condensed",sans-serif}
+.lcard .sc span{font-size:22px;color:#7fe09a;margin-left:6px}
+.lcard .meas{margin:8px 0 0}
+.lcard details{margin-top:10px;font-size:14px;color:#d8d5cc}
+.lcard summary{cursor:pointer;font-weight:600;color:#f4f2ec;min-height:32px;display:flex;align-items:center}
+.lcard table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+.lcard td,.lcard th{text-align:left;padding:3px 4px;border-bottom:1px solid #353a3f;vertical-align:top}
+.lcard td:last-child,.lcard th:last-child{text-align:right}
+.lplan{margin-top:30px;background:#1c2024;border-radius:12px;padding:clamp(16px,3vw,24px)}
+.lplan h3{font-size:30px}
+#lPlanSum{max-width:80ch;margin:6px 0 0;color:#d8d5cc}
+#lParts{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+#lParts li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+#lParts .n{width:28px;height:28px;border-radius:6px;background:#7fe09a;color:#15181b;display:grid;place-items:center;font-weight:700}
+#lParts li.no .n{background:#ff8a5c}
+#lParts li.no b{text-decoration:line-through}
+#lParts .why{color:#c9c6bd}
+#lParts .chk{font-size:13px;color:#a8aba6}
+#lParts li.no .chk{color:#ffb08f}
+.lsaw{margin-top:30px}
+.lsaw h3{font-size:28px}
+.lsaw .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:10px}
+.lsaw table{width:100%;border-collapse:collapse;font-size:14px}
+.lsaw td{padding:4px 6px;border-bottom:1px solid #353a3f}
+.lsaw td:last-child{text-align:right;font-weight:600}
+.lsaw h4{margin:0 0 6px;font:700 20px "Barlow Condensed",sans-serif}
+#lenses .seg{border-color:#f4f2ec}
+#lenses .seg button{background:transparent;color:#f4f2ec;border:0;border-radius:0}
+#lenses .seg button[aria-pressed=true]{background:#f4f2ec;color:#15181b}
+#lSrc{font-size:13px;color:#a8aba6;margin-top:26px;max-width:110ch}
+#lSrc li{margin-bottom:4px}
+</style>
+<section id="lenses" class="band">
+  <div class="wrap">
+    <h2>Five science lenses</h2>
+    <p class="lede">Upload a photo of any street, square or riverside. The AI estimates what it can see (surfaces, shade, plants, traffic, litter and footpaths) and UrbanLens scores the place through five science lenses: urban heat, air pollution, environmental sustainability, biodiversity and walkability. Each score is worked out from published data: US EPA heat-island figures, Berlin's Biotope Area Factor, MIT's Treepedia, the MAPS-Mini walking audit and the WHO air-quality guidelines, with the city's latest measured air quality looked up live. Then UrbanLens builds a redesign plan, checks every change against where it can physically go, sketches it onto the photo to scale and projects the new scores.</p>
+    <ol class="steps">
+      <li><b>1. Survey</b>The AI estimates the photo's surfaces, shade, plants, traffic, litter and footpaths.</li>
+      <li><b>2. Five lenses</b>Each lens is calculated from its published data source.</li>
+      <li><b>3. Plan</b>The AI proposes changes; UrbanLens checks each one against physical rules.</li>
+      <li><b>4. Sketch</b>Accepted changes are drawn on the photo at their real size.</li>
+      <li><b>5. Project</b>The same formulas score the street with the changes built.</li>
+    </ol>
+    <div class="ctl">
+      <label class="btn" for="lFile">Upload a street photo</label><input type="file" id="lFile" accept="image/*">
+      <label class="city">City (for the air-quality lookup)<input type="text" id="lCity" placeholder="e.g. Hyderabad, India" autocomplete="off"></label>
+      <button id="lGo" disabled>Run the five lenses</button>
+    </div>
+    <div id="lPicks"><span class="note" style="color:#c9c6bd">Or try:</span></div>
+    <div id="lStatus">Pick or upload a photo, check the city, then press Run the five lenses.</div>
+    <div class="lgrid">
+      <div>
+        <div class="lstage" id="lStage"><div class="empty">The photo and the to-scale redesign sketch appear here.</div></div>
+        <div id="lView" class="seg" hidden><button id="lvB" aria-pressed="false">Photo</button><button id="lvP" aria-pressed="true">Redesign sketch</button></div>
+      </div>
+      <div>
+        <div class="ltot"><span class="big" id="lNow">–</span><span><b>UrbanLens score out of 100</b><br><span class="to" id="lAfter"></span></span></div>
+        <div class="lbars" id="lBars"></div>
+        <div class="lkey"><span><i style="background:#f4f2ec"></i>Now</span><span><i style="background:#7fe09a"></i>With the redesign built</span></div>
+      </div>
+    </div>
+    <div class="lcards" id="lCards"></div>
+    <div class="lplan" id="lPlan" hidden>
+      <h3>Redesign plan</h3>
+      <p id="lPlanSum"></p>
+      <ol id="lParts"></ol>
+    </div>
+    <div class="lsaw" id="lSaw" hidden>
+      <h3>What the AI measured in the photo</h3>
+      <div class="cols" id="lSawCols"></div>
+    </div>
+    <h3 style="font-size:24px;margin-top:30px">Sources</h3>
+    <ol id="lSrc"></ol>
+  </div>
+</section>
+
+<style>
+#demo{background:var(--paper)}
+#demo h2{font-size:clamp(34px,5vw,52px)}
+#demo .lede{max-width:72ch;margin:10px 0 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0 4px;padding:0;list-style:none}
+.flow li{border-top:4px solid var(--hot);padding-top:8px;font-size:15px;color:var(--mute)}
+.flow b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:2px}
+.dgroup{margin-top:38px}
+.dgroup h3{font-size:clamp(26px,3.4vw,34px)}
+.dgroup>p{max-width:75ch;margin:6px 0 0;color:var(--mute)}
+.dcard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.dcard .head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.dcard h4{margin:0;font:700 22px "Barlow Condensed",sans-serif}
+.dcard figure{margin:0}
+.dcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.dcard figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.dcard figcaption b{color:var(--ink)}
+.dcard .ask{grid-column:1/-1;font-size:14px;color:var(--mute);margin:0}
+.dcard .ask q{color:var(--ink)}
+.dcard .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.pending{display:grid;place-items:center;aspect-ratio:4/3;border-radius:8px;border:2px dashed var(--line);color:var(--mute);font-size:14px;text-align:center;padding:12px}
+.credit{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section id="demo" class="band">
+  <div class="wrap">
+    <h2>Prototype demo</h2>
+    <p class="lede">UrbanLens takes one street photo and runs it through five steps. Below are real examples. Press a button on any street to run the live AI on it.</p>
+    <ol class="flow">
+      <li><b>1. Photo</b>Someone uploads a photo of their street.</li>
+      <li><b>2. Audit</b>The AI scores pedestrian space, greenery, accessibility, traffic and public space out of 10, and marks the problems.</li>
+      <li><b>3. Instruction</b>It writes a redesign instruction for the image model.</li>
+      <li><b>4. Redesign</b>Our image model adds footpaths, trees, lights and crossings to the same photo.</li>
+      <li><b>5. Explain</b>The AI scores before and after, and explains why each change was made and who it helps.</li>
+    </ol>
+    <div class="dgroup">
+      <h3>A Hyderabad street, redesigned by our trained model</h3>
+      <p>King Koti Road, Hyderabad. Before training, our image model drew a completely different street. After training on 32 real street renovations, it keeps the shops on the left and the big trees on the right, and adds a tree-lined walkway, a green cycle lane and a zebra crossing.</p>
+      <div id="dHyd"></div>
+    </div>
+    <div class="dgroup">
+      <h3>Your photos</h3>
+      <p>Street photos people sent us, redesigned by our trained model using the instruction written for each one.</p>
+      <div id="dUser"></div>
+    </div>
+    <div class="dgroup">
+      <h3>Our model vs real planners</h3>
+      <p>Streets that were really renovated (Urb-i archive), held back from training. Compare what our model drew with what planners actually built.</p>
+      <div id="dTest"></div>
+    </div>
+    <p class="credit" id="dCredit"></p>
+  </div>
+</section>
+
+
+
+<style>
+#audit .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){#audit .grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:10px;overflow:hidden;background:var(--asph);border:2px dashed transparent}
+.stage.drag{border-color:var(--blue)}
+.stage img,.stage svg.street{display:block;width:100%;height:auto}
+.ov{position:absolute;inset:0;pointer-events:none}
+.box{position:absolute;border:3px dashed var(--hot);border-radius:6px;background:rgb(255 90 31 / .10)}
+.box.fix{border:3px solid #3d86ff;background:rgb(61 134 255 / .12)}
+.box b{position:absolute;top:-3px;left:-3px;min-width:26px;height:26px;border-radius:0 0 6px 0;background:var(--hot);color:#fff;font:700 15px Barlow;display:grid;place-items:center;padding:0 6px}
+.box.fix b{background:#3d86ff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line)}
+#status{min-height:24px;margin-top:10px}
+#status.err{color:var(--hot);font-weight:600}
+.overall{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:14px}
+.overall .big{font:700 clamp(56px,8vw,84px)/1 "Barlow Condensed",sans-serif}
+.overall .after{color:var(--blue);font-weight:600}
+.bars{display:grid;gap:12px}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.bar .lab span:last-child{font-weight:500;color:var(--mute)}
+.track{position:relative;height:14px;border-radius:7px;background:var(--line);margin-top:4px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.track .pre{background:rgb(61 134 255 / .45)}
+.track .now{background:var(--ink)}
+.track .now.g{background:var(--green)}
+ol.list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ol.list li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+ol.list .n{width:28px;height:28px;border-radius:6px;background:var(--hot);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.list.fix .n{background:#3d86ff}
+.panel h3{font-size:26px;margin-top:22px}
+#proposal{margin-top:28px;background:var(--paper);border-radius:12px;padding:clamp(16px,3vw,28px)}
+#proposal h2{font-size:clamp(30px,4vw,40px)}
+#propSummary{max-width:75ch;margin:8px 0 0}
+#fixes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+#fixes article{border-top:4px solid #3d86ff;padding-top:10px}
+#fixes h4{margin:4px 0;font-size:18px}
+#fixes p{margin:0;color:var(--mute);font-size:15px}
+.instr{margin-top:24px;border-top:2px solid var(--line);padding-top:14px}
+.instr h3{font-size:24px}
+#instrText{font-weight:500;max-width:80ch;background:var(--bg);padding:12px 14px;border-radius:8px}
+</style>
+<section id="audit" class="band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="stage" id="stage">
+          <div id="pic">
+            <svg class="street" id="sampleSvg" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated car-dominated street">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd8ea"/><stop offset="1" stop-color="#efe9dc"/></linearGradient>
+                <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f63"/><stop offset="1" stop-color="#34383b"/></linearGradient>
+              </defs>
+              <rect width="1200" height="760" fill="url(#sky)"/>
+              <path d="M470 300 L530 260 L560 330 L600 250 L640 320 L680 270 L730 300 L730 440 L470 440Z" fill="#b9bdbf"/>
+              <path d="M0 40 L470 300 L470 440 L0 640Z" fill="#c98f6a"/>
+              <path d="M0 40 L470 300 L470 318 L0 92Z" fill="#a56d4d"/>
+              <g stroke="#7d4f36" stroke-width="10" opacity=".55"><path d="M40 180 L420 345"/><path d="M40 290 L420 385"/><path d="M40 400 L420 420"/></g>
+              <path d="M1200 60 L730 300 L730 440 L1200 640Z" fill="#d8d0bf"/>
+              <path d="M1200 60 L730 300 L730 318 L1200 110Z" fill="#b4aa95"/>
+              <g stroke="#8f8673" stroke-width="10" opacity=".5"><path d="M1160 200 L780 345"/><path d="M1160 305 L780 385"/><path d="M1160 410 L780 420"/></g>
+              <path d="M0 640 L470 440 L486 440 L70 760 L0 760Z" fill="#a9a49a"/>
+              <path d="M730 440 L714 440 L1130 760 L1200 760 L1200 640Z" fill="#a9a49a"/>
+              <path d="M486 440 L714 440 L1130 760 L70 760Z" fill="url(#rd)"/>
+              <g fill="#f4f2ec"><path d="M597 450 h6 l3 30 h-12Z"/><path d="M593 520 h14 l4 55 h-22Z"/><path d="M588 625 h24 l6 90 h-36Z"/></g>
+              <g fill="#f4f2ec" opacity=".8"><path d="M543 452 l4 0 l-10 26 l-6 0Z"/><path d="M515 520 l8 0 l-22 50 l-10 0Z"/><path d="M470 625 l12 0 l-36 85 l-14 0Z"/><path d="M653 452 l4 0 l10 26 l-6 0Z"/><path d="M677 520 l8 0 l24 50 l-10 0Z"/><path d="M718 625 l12 0 l40 85 l-14 0Z"/></g>
+              <g><rect x="150" y="600" width="230" height="110" rx="26" fill="#2f6fa8"/><rect x="185" y="575" width="150" height="55" rx="18" fill="#9fc3dd"/><circle cx="200" cy="712" r="22" fill="#1b1d1f"/><circle cx="335" cy="712" r="22" fill="#1b1d1f"/></g>
+              <g><rect x="700" y="555" width="190" height="90" rx="22" fill="#c8402a"/><rect x="730" y="535" width="125" height="45" rx="15" fill="#f0c9b8"/><circle cx="742" cy="647" r="18" fill="#1b1d1f"/><circle cx="852" cy="647" r="18" fill="#1b1d1f"/></g>
+              <g><rect x="520" y="470" width="110" height="52" rx="14" fill="#e9e5da"/><rect x="537" y="458" width="74" height="26" rx="9" fill="#9fc3dd"/></g>
+              <g><rect x="18" y="640" width="160" height="75" rx="20" fill="#e3b23c"/><rect x="40" y="622" width="105" height="38" rx="13" fill="#f6e3b0"/></g>
+              <g stroke="#3b3f42" stroke-width="8"><path d="M905 650 V330"/><path d="M335 520 V300"/></g>
+              <path d="M905 330 L1200 250 M335 300 L0 230" stroke="#3b3f42" stroke-width="3" fill="none"/>
+            </svg>
+          </div>
+          <div class="ov" id="ov"></div>
+        </div>
+        <div class="tools">
+          <label class="btn" for="file">Upload street photo</label>
+          <input type="file" id="file" accept="image/*">
+          <button id="go">Run AI audit</button>
+          <div class="seg" role="group" aria-label="Overlay">
+            <button id="lIssues" aria-pressed="true">Problems</button>
+            <button id="lFix" aria-pressed="false">Redesign</button>
+          </div>
+        </div>
+        <div id="status" class="note">Sample result on an illustration. Upload a photo (or drop one on the picture) and press Run AI audit.</div>
+      </div>
+      <div class="panel">
+        <div class="overall">
+          <span class="big" id="ovNow">2.2</span>
+          <span><b>out of 10</b><br><span class="after" id="ovAfter">6.8 after the AI redesign</span></span>
+        </div>
+        <p id="scene" style="margin:0 0 14px"></p>
+        <div class="bars" id="bars"></div>
+        <p class="note" style="margin:10px 0 0">Dark bar is the score now. Blue is the AI's prediction after its redesign.</p>
+        <h3>Problems found</h3>
+        <ol class="list" id="issues"></ol>
+      </div>
+    </div>
+    <div id="proposal">
+      <h2 id="propTitle">Proposed redesign</h2>
+      <p id="propSummary"></p>
+      <div id="fixes"></div>
+      <div class="instr">
+        <h3>Instruction for the image model</h3>
+        <p class="note">Paste this, with the photo, into the trained image-editing model. It draws the redesign into the original photo. Then bring both photos to step 2.</p>
+        <p id="instrText"></p>
+        <button id="copyInstr" class="ghost">Copy instruction</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#compare{background:var(--asph);color:#f1efe9}
+#compare h2{font-size:clamp(34px,5vw,52px);max-width:24ch}
+#compare .lede{max-width:70ch;margin:12px 0 0;color:#c9c6bd}
+#compare .note{color:#b5b2aa}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:640px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{background:#2c3135;border-radius:12px;padding:12px}
+.slot h3{font-size:24px;margin-bottom:8px}
+.slot .ph{position:relative;aspect-ratio:16/10;border-radius:8px;background:#1b1e21;display:grid;place-items:center;overflow:hidden;color:#8d8a83;text-align:center;padding:12px}
+.slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1b1e21}
+.slot .ph .ov{position:absolute}
+.slot .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#compare .btn,#compare button{border-color:#f1efe9;background:#f1efe9;color:var(--asph)}
+#compare .btn.ghost,#compare button.ghost{background:transparent;color:#f1efe9}
+.slot input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.slot .ph.has{aspect-ratio:auto;display:block;padding:0}
+.slot .ph.has img{position:static;display:block;width:100%;height:auto}
+#cmpGo{margin-top:18px}
+#cmpStatus{min-height:24px;margin-top:10px}
+#cmpStatus.err{color:#ff8a5c;font-weight:600}
+#cmpOut{display:none;margin-top:26px}
+.delta{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;border-bottom:2px solid #f1efe9;padding-bottom:12px}
+.delta .big{font:700 clamp(52px,8vw,80px)/1 "Barlow Condensed",sans-serif}
+.delta .up{color:#7fd88f;font:700 clamp(30px,4vw,40px)/1 "Barlow Condensed",sans-serif}
+.cbars{display:grid;gap:12px;margin-top:18px}
+.cbar .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.cbar .lab span:last-child{color:#b5b2aa;font-weight:500}
+.cbar .t{position:relative;height:14px;border-radius:7px;background:#3a3f44;margin-top:4px}
+.cbar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.cbar .t{height:18px}
+.cbar .b{background:#8d8a83;top:0;bottom:50%!important}.cbar .a{background:#7fd88f;top:50%!important;bottom:0}
+#changes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:24px}
+#changes article{background:#2c3135;border-radius:12px;padding:16px;border-top:4px solid #7fd88f}
+#changes h4{margin:6px 0 8px;font-size:20px;font-family:"Barlow Condensed",sans-serif}
+#changes p{margin:0 0 8px;font-size:15px}
+#changes b{color:#f1efe9}
+#changes .who{color:#b5b2aa;font-size:14px}
+#changes .src a{color:#9cc2ff;font-size:14px;word-break:break-word}
+.ctag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:#3a3f44}
+.ctag.n{background:#7fd88f;color:#15181b;min-width:26px;text-align:center}
+#cmp .box b,#compare .box b{background:#2f9e4f}
+#compare .box{border:3px solid #7fd88f;background:rgb(127 216 143 / .12)}
+#caveats{margin-top:20px;color:#ffb48f}
+.people{margin-top:24px;background:#f1efe9;color:var(--asph);border-radius:12px;padding:clamp(16px,3vw,24px)}
+.people h3{font-size:26px}
+.people p{max-width:75ch}
+.people button{background:var(--asph)!important;color:#f1efe9!important;border-color:var(--asph)!important}
+</style>
+<section id="compare" class="band">
+  <div class="wrap">
+    <h2>Before vs after: what changed, and why it matters</h2>
+    <p class="lede">Bring the original photo and the redesigned one. The AI scores both on the same rubric, separately and blind. Then it explains each new feature to residents: why it was added and what it changes for the people who use the street.</p>
+    <div class="slots">
+      <div class="slot">
+        <h3>Before</h3>
+        <div class="ph" id="phB">Original street photo</div>
+        <div class="row">
+          <label class="btn ghost" for="fB">Upload before</label><input type="file" id="fB" accept="image/*">
+          <button class="ghost" id="useAudit">Use the audited photo</button>
+        </div>
+      </div>
+      <div class="slot">
+        <h3>After</h3>
+        <div class="ph" id="phA">Redesigned photo from the image model</div>
+        <div class="row"><label class="btn ghost" for="fA">Upload after</label><input type="file" id="fA" accept="image/*"></div>
+      </div>
+    </div>
+    <button id="cmpGo">Score and explain</button>
+    <div id="cmpStatus" class="note">Upload both photos to start.</div>
+    <div id="cmpOut">
+      <div class="delta">
+        <span><span class="note">Before</span><br><span class="big" id="cB">–</span></span>
+        <span><span class="note">After</span><br><span class="big" id="cA">–</span></span>
+        <span class="up" id="cD"></span>
+      </div>
+      <div class="cbars" id="cbars"></div>
+      <p class="note" style="margin:8px 0 0">Grey is before, green is after. Each photo was scored on its own, out of 10.</p>
+      <div id="changes"></div>
+      <p id="caveats"></p>
+      <div class="people">
+        <h3>For residents</h3>
+        <p id="peopleText"></p>
+        <div class="run"><button id="copyPeople">Copy summary</button><button id="srcGo">Back it up with sources</button></div>
+        <p class="note" id="srcNote" style="color:var(--mute)"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#test{background:var(--paper)}
+#test h2{font-size:clamp(34px,5vw,52px);max-width:22ch}
+#test .lede{max-width:70ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:26px 0}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig .v{font:700 clamp(40px,5vw,56px)/1 "Barlow Condensed",sans-serif}
+.fig.key .v{color:var(--blue)}
+.fig .k{font-size:14px;color:var(--mute)}
+.run{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue)}
+#runMsg{flex-basis:100%}
+.cmp{display:grid;gap:14px;margin-top:22px}
+.cmp .row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.cmp .row{grid-template-columns:minmax(0,1fr)}}
+.cmp .ln{display:flex;align-items:center;gap:8px;font-size:14px}
+.cmp .ln i{height:12px;border-radius:6px;display:block}
+.cmp .m i{background:var(--blue)}.cmp .b i{background:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:var(--bg)}
+td.num{font-variant-numeric:tabular-nums}
+#detail{margin-top:20px;display:none;background:var(--bg);border-radius:12px;padding:clamp(14px,3vw,24px)}
+#detail .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+#detail figure{margin:0}
+#detail img{width:100%;border-radius:8px;display:block}
+#detail figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin-top:12px}
+.add label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.add input[type=text]{font:16px Barlow;min-height:44px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.add input[type=file]{font:15px Barlow}
+details{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px}
+summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="test" class="band">
+  <div class="wrap">
+    <h2 id="testTitle">How close is the AI's redesign to a real planner's redesign?</h2>
+    <p class="lede">For each renovated street, the AI sees only the <b>before</b> photo, proposes a redesign and predicts the scores it would earn. Separately, and without being told what it is, the AI scores the real <b>after</b> photo. RMSE measures the gap between the predicted and real scores, on the 0 to 10 scale. Lower is closer.</p>
+    <div class="figs">
+      <div class="fig key"><div class="v" id="fRmse">–</div><div class="k">RMSE, AI redesign vs real redesign</div></div>
+      <div class="fig"><div class="v" id="fBase">–</div><div class="k">RMSE if nothing changed (baseline)</div></div>
+      <div class="fig"><div class="v" id="fGain">–</div><div class="k">Average gain: predicted / real</div></div>
+      <div class="fig"><div class="v" id="fN">0</div><div class="k">Pairs scored</div></div>
+    </div>
+    <div class="run">
+      <button id="runAll">Run test on all pairs</button>
+      <button id="stop" class="ghost" disabled>Stop</button>
+      <div class="prog"><i id="progBar"></i></div>
+      <span id="progTxt" class="note">0 / 0</span>
+      <div id="runMsg" class="note">Loading dataset…</div>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <div class="scroll">
+      <table class="stack" id="tbl">
+        <thead><tr><th>Street</th><th>Before</th><th>AI redesign</th><th>Real after</th><th>RMSE</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="detail"></div>
+    <div class="run" style="margin-top:16px">
+      <button id="csv" class="ghost">Copy results as CSV</button>
+      <button id="reset" class="ghost">Clear saved results</button>
+    </div>
+    <details>
+      <summary>Add your own before/after pair</summary>
+      <div class="add">
+        <label>Street name<input type="text" id="pName" placeholder="e.g. Pondy Bazaar, Chennai"></label>
+        <label>Before photo<input type="file" id="pBefore" accept="image/*"></label>
+        <label>After photo<input type="file" id="pAfter" accept="image/*"></label>
+        <button id="pAdd">Add pair</button>
+      </div>
+      <p class="note">Your own pairs stay in this browser tab, but their results are saved with the rest.</p>
+    </details>
+  </div>
+</section>
+
+<style>
+#method .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;margin-top:18px}
+#method h2{font-size:clamp(32px,4vw,44px)}
+#method h3{font-size:22px;margin-bottom:6px}
+#method p,#method li{max-width:68ch}
+#method code{font-size:15px}
+#credits{font-size:14px;color:var(--mute)}
+footer{background:var(--asph);color:#c9c6bd;font-size:14px}
+</style>
+<section id="method" class="band">
+  <div class="wrap">
+    <h2>Method</h2>
+    <div class="cols">
+      <div>
+        <h3>The model</h3>
+        <p>Every photo goes to Claude's strongest vision model tier. It has no memory between calls, so each photo is judged on its own. Before and after photos get exactly the same prompt and rubric, so the model never knows which one it's looking at.</p>
+        <h3>Rubric (0 to 10, higher is better)</h3>
+        <ul id="rubricList"></ul>
+      </div>
+      <div>
+        <h3>The numbers</h3>
+        <p>For each pair <i>p</i> and category <i>c</i>: predicted = the AI's score for its own redesign of the before photo, real = the AI's blind score of the planner's after photo.</p>
+        <p><code>RMSE = √( mean over p,c of (predicted − real)² )</code></p>
+        <p>The baseline swaps "predicted" for the before score, so it shows how far the street actually moved. If the AI's RMSE is well below the baseline, its redesigns head the same way real planners went.</p>
+        <h3>Limits</h3>
+        <p>The "real" score is still the AI's own judgement of the after photo, not a human expert's. Before/after photos can differ in season, light and angle. Box positions on the photo are approximate.</p>
+      </div>
+    </div>
+    <p id="credits"></p>
+  </div>
+</section>
+<footer class="band"><div class="wrap">UrbanLens AI. Street photos in the test belong to their sources, credited beside each pair.</div></footer>
+
+<script>
+{
+const CATS=[["pedestrian","Pedestrian infrastructure"],["greenery","Greenery"],["accessibility","Accessibility"],["traffic","Traffic calm"],["public_space","Public space"]];
+const RUB={pedestrian:"continuous, wide, unobstructed footpaths, safe crossings, pedestrian priority",greenery:"street trees, planting, shade from vegetation, green surfaces",accessibility:"step-free level surfaces, kerb ramps, tactile paving, clear widths for wheelchairs, prams and the elderly",traffic:"10 = calm streets with few lanes, slow speeds and no queues or car dominance; 0 = congested, many lanes, cars everywhere",public_space:"places to stop and stay: seating, plazas, shade, active frontages, room for people"};
+const RUBRIC=CATS.map(([k,n])=>`- ${k} (${n}): ${RUB[k]}`).join("\n");
+const PROMPT=`You are UrbanLens, an expert urban designer auditing a street photo.
+
+Score the street in the attached photo on each criterion from 0 to 10, judging only what is visible (10 = excellent practice, 5 = ordinary, 0 = absent or hostile). Don't reward or punish photo quality, weather or season.
+${RUBRIC}
+
+Then propose a realistic redesign of this same street (keep the buildings; reallocate road space, add trees, crossings, ramps, seating and so on), and predict the scores this same view would get under the same rubric if your redesign were built.
+
+Return only JSON, no prose, in exactly this shape:
+{"scene":"one sentence describing the street",
+ "scores":{"pedestrian":0,"greenery":0,"accessibility":0,"traffic":0,"public_space":0},
+ "issues":[{"category":"pedestrian","finding":"short sentence","box":[x,y,w,h]}],
+ "proposal":{"summary":"two or three sentences",
+  "interventions":[{"category":"greenery","action":"short title","detail":"one sentence","box":[x,y,w,h]}],
+  "edit_instruction":"Redesign this street for people and sustainability: <the physical changes to draw into this exact photo, in one sentence, keeping the buildings and camera angle>",
+  "predicted_scores":{"pedestrian":0,"greenery":0,"accessibility":0,"traffic":0,"public_space":0}}}
+box values are fractions (0 to 1) of image width and height: x,y = top-left corner. Give 3 to 6 issues and 3 to 6 interventions. Scores may use one decimal.`;
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avg=o=>CATS.reduce((a,[k])=>a+(+o?.[k]||0),0)/CATS.length;
+const f1=x=>Number.isFinite(x)?x.toFixed(1):"–";
+const f2=x=>Number.isFinite(x)?x.toFixed(2):"–";
+const catName=k=>(CATS.find(c=>c[0]===k)||[k,k])[1];
+
+const SAMPLE={scene:"Four-lane road between blank facades, with a thin footpath taken over by parked cars.",scores:{pedestrian:2,greenery:0.5,accessibility:2.5,traffic:3,public_space:1},issues:[{category:"pedestrian",finding:"Left footpath is about a metre wide and blocked by a parked car.",box:[0,.8,.17,.2]},{category:"greenery",finding:"No trees or planting anywhere along the street.",box:[.05,.2,.35,.45]},{category:"traffic",finding:"Four wide lanes invite speed and give cars almost all the space.",box:[.3,.6,.45,.4]},{category:"accessibility",finding:"High kerbs with no ramps or crossings at the near end.",box:[.86,.78,.14,.22]},{category:"public_space",finding:"Nowhere to sit, shelter or linger.",box:[.62,.4,.3,.3]}],proposal:{summary:"Cut the road from four lanes to two with a planted median, give the freed space to wide footpaths with a row of street trees, and add raised crossings and a small seating plaza at the near corner.",interventions:[{category:"pedestrian",action:"Widen both footpaths to 3 m",detail:"Take one lane each side and move parking off the kerb.",box:[0,.62,.25,.38]},{category:"greenery",action:"Street trees and planted median",detail:"Shade trees every 8 m plus a planted strip down the middle.",box:[.42,.58,.16,.42]},{category:"traffic",action:"Road diet to two lanes",detail:"One lane each way at 30 km/h.",box:[.25,.62,.5,.38]},{category:"accessibility",action:"Raised zebra crossing with ramps",detail:"Level crossing with tactile paving at the near end.",box:[.2,.88,.6,.12]},{category:"public_space",action:"Corner seating plaza",detail:"Benches, shade and bike parking in the freed corner.",box:[.78,.6,.22,.4]}],edit_instruction:"Redesign this street for people and sustainability: cut the road from four lanes to two with a planted median, widen both footpaths to 3 metres, plant shade trees every 8 metres, add a raised zebra crossing with ramps and a small corner plaza with benches, keeping the buildings and camera angle.",predicted_scores:{pedestrian:7.5,greenery:6.5,accessibility:7,traffic:7,public_space:6}}};
+
+let S={result:SAMPLE,img:null,layer:"issues",sample:true};
+let busy=false;
+
+function clean(v){
+  if(typeof v==="string"){const a=v.indexOf("{"),b=v.lastIndexOf("}");v=JSON.parse(v.slice(a,b+1))}
+  const sc=o=>Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,+(o?.[k])||0))]));
+  const bx=b=>Array.isArray(b)&&b.length===4?b.map(n=>Math.max(0,Math.min(1,+n||0))):null;
+  const p=v.proposal||{};
+  const acts=(p.interventions||[]).map(i=>String(i.action||"").toLowerCase()).filter(Boolean);
+  return {scene:String(v.scene||""),scores:sc(v.scores),
+    issues:(v.issues||[]).slice(0,8).map(i=>({category:String(i.category||""),finding:String(i.finding||""),box:bx(i.box)})),
+    proposal:{summary:String(p.summary||""),
+      edit_instruction:String(p.edit_instruction||("Redesign this street for people and sustainability: "+acts.join(", ")+".")),
+      interventions:(p.interventions||[]).slice(0,8).map(i=>({category:String(i.category||""),action:String(i.action||""),detail:String(i.detail||""),box:bx(i.box)})),
+      predicted_scores:sc(p.predicted_scores)}};
+}
+
+async function prep(src,max=1280){
+  const url=src instanceof Blob?URL.createObjectURL(src):src;
+  const im=new Image();im.src=url;await im.decode();
+  const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  if(src instanceof Blob)URL.revokeObjectURL(url);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.86));
+}
+function svgBlob(){
+  const c=$("sampleSvg").cloneNode(true);c.setAttribute("width","1200");c.setAttribute("height","760");
+  const x=new XMLSerializer().serializeToString(c);
+  return new Blob([x],{type:"image/svg+xml"});
+}
+
+// Cloudflare Workers AI proxy. No provider secret is exposed in the browser.
+async function imageData(blob){return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});}
+async function callUrbanAI(prompt, images=[], maxTokens=1800){
+  let inputs=images;
+  if(images.length>1){
+    const bitmaps=await Promise.all(images.map(b=>createImageBitmap(b)));
+    const h=Math.max(...bitmaps.map(b=>b.height)), w=bitmaps.reduce((n,b)=>n+Math.round(b.width*h/b.height),0);
+    const canvas=document.createElement("canvas");canvas.width=Math.min(w,2400);canvas.height=Math.min(h,1400);
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    let x=0;for(const b of bitmaps){const dw=Math.round(b.width*h/b.height);ctx.drawImage(b,x,0,dw,h);x+=dw;b.close?.();}
+    const merged=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.78));inputs=[merged];
+  }
+  const payload={prompt,images:await Promise.all(inputs.map(imageData)),maxTokens};
+  const res=await fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error||`AI request failed (${res.status}). Check the Cloudflare Workers AI setup.`);
+  return data.response;
+}
+async function audit(blob){
+  return clean(await callUrbanAI(PROMPT,[blob],1800));
+}
+
+/* ---------- single audit ---------- */
+function renderAudit(){
+  const r=S.result;
+  $("ovNow").textContent=f1(avg(r.scores));
+  $("ovAfter").textContent=f1(avg(r.proposal.predicted_scores))+" after the AI redesign";
+  $("scene").textContent=r.scene;
+  $("bars").innerHTML=CATS.map(([k,n])=>{const a=r.scores[k],b=r.proposal.predicted_scores[k];
+    return `<div class="bar"><div class="lab"><span>${n}</span><span>${f1(a)} → ${f1(b)}</span></div><div class="track"><i class="pre" style="width:${b*10}%"></i><i class="now${k==="greenery"?" g":""}" style="width:${a*10}%"></i></div></div>`}).join("");
+  $("issues").innerHTML=r.issues.map((i,j)=>`<li><span class="n">${j+1}</span><span><span class="tag">${esc(catName(i.category))}</span> ${esc(i.finding)}</span></li>`).join("")||"<li>No problems listed.</li>";
+  $("propSummary").textContent=r.proposal.summary;
+  $("instrText").textContent=r.proposal.edit_instruction||"";
+  $("fixes").innerHTML=r.proposal.interventions.map((i,j)=>`<article><span class="tag">${String.fromCharCode(65+j)} · ${esc(catName(i.category))}</span><h4>${esc(i.action)}</h4><p>${esc(i.detail)}</p></article>`).join("");
+  $("pic").innerHTML=S.img?`<img alt="Uploaded street photo" src="${S.img}">`:$("pic").innerHTML;
+  drawOv();
+}
+function drawOv(){
+  const r=S.result,fix=S.layer==="fix";
+  const list=fix?r.proposal.interventions:r.issues;
+  $("ov").innerHTML=list.map((i,j)=>i.box?`<div class="box${fix?" fix":""}" style="left:${i.box[0]*100}%;top:${i.box[1]*100}%;width:${i.box[2]*100}%;height:${i.box[3]*100}%"><b>${fix?String.fromCharCode(65+j):j+1}</b></div>`:"").join("");
+  $("lIssues").setAttribute("aria-pressed",!fix);$("lFix").setAttribute("aria-pressed",fix);
+}
+function status(t,err){$("status").textContent=t;$("status").className=err?"err":"note"}
+let imgBlob=null;
+async function setFile(f){
+  if(!f||!f.type.startsWith("image/"))return;
+  imgBlob=await prep(f);
+  const fr=new FileReader();
+  const small=await prep(f,800);
+  fr.onload=()=>{S.img=fr.result;S.sample=false;$("pic").innerHTML=`<img alt="Uploaded street photo" src="${S.img}">`;$("ov").innerHTML="";
+    $("ovNow").textContent="–";$("ovAfter").textContent="Press Run AI audit";$("instrText").textContent="";$("scene").textContent="";$("bars").innerHTML="";$("issues").innerHTML="";$("propSummary").textContent="";$("fixes").innerHTML="";
+    S.result=null;status("Photo ready. Press Run AI audit.")};
+  fr.readAsDataURL(small);
+}
+$("file").addEventListener("change",e=>setFile(e.target.files[0]));
+const st=$("stage");
+st.addEventListener("dragover",e=>{e.preventDefault();st.classList.add("drag")});
+st.addEventListener("dragleave",()=>st.classList.remove("drag"));
+st.addEventListener("drop",e=>{e.preventDefault();st.classList.remove("drag");setFile(e.dataTransfer.files[0])});
+$("lIssues").onclick=()=>{S.layer="issues";S.result&&drawOv()};
+$("lFix").onclick=()=>{S.layer="fix";S.result&&drawOv()};
+$("go").onclick=async()=>{
+  if(busy)return;busy=true;$("go").disabled=true;
+  status("The AI is studying the street… this takes 20 to 60 seconds.");
+  try{
+    let b=imgBlob;
+    if(!b){b=await prep(svgBlob())}
+    S.result=await audit(b);
+    if(!S.img)S.sample=false;
+    renderAudit();
+    status(S.img?"Done. Switch between Problems and Redesign to see both overlays. Boxes are approximate.":"Done. This was a live audit of the illustration. Upload your own photo to try a real street.");
+
+  }catch(e){status(e?.code==="rate_limited"?"Usage limit reached. Wait a bit and try again.":(e?.message||"Something went wrong. Try again."),true)}
+  busy=false;$("go").disabled=false;
+};
+
+async function copyText(t,okMsg,el){
+  try{await navigator.clipboard.writeText(t);el.textContent=okMsg}catch{el.textContent="Couldn't copy here. Select the text and copy it by hand."}
+}
+$("copyInstr").onclick=()=>copyText($("instrText").textContent,"Instruction copied.",$("status"));
+
+/* ---------- before vs after ---------- */
+const CMP_PROMPT=`You are UrbanLens, explaining a street redesign to the people who live and work on this street.
+Image 1 is the street BEFORE. Image 2 is the same street AFTER a proposed redesign (it may be an AI-generated visualisation).
+List every physical change you can see in image 2 compared with image 1: things added, removed or changed. For each one explain, in plain words a resident would understand:
+- why: the specific problem visible in the before photo that it fixes
+- impact: what it changes in daily life (safety, comfort, shade and heat, health, noise, air, accessibility, local shops, community)
+- who: who benefits most
+Use well-established knowledge. Do not invent precise statistics or name studies.
+Also flag anything in image 2 that looks unrealistic or impractical for this street.
+Return only JSON, no prose:
+{"changes":[{"element":"short name","category":"pedestrian|greenery|accessibility|traffic|public_space|other","why":"one or two sentences","impact":"one or two sentences","who":"short phrase","box":[x,y,w,h]}],
+ "caveats":["short sentence"],
+ "summary":"3 or 4 friendly sentences for residents, no jargon"}
+box = where the change is in image 2, as fractions 0 to 1 of its width and height (x,y = top-left corner). Give 3 to 8 changes.`;
+let CB=null,CA=null,CR=null,cBusy=false;
+const cStat=(t,err)=>{$("cmpStatus").textContent=t;$("cmpStatus").className=err?"err":"note"};
+function slotSet(id,blob){
+  const ph=$(id),u=URL.createObjectURL(blob);
+  ph.className="ph has";ph.innerHTML=`<img alt="${id==="phB"?"Before":"After"} photo" src="${u}"><div class="ov"></div>`;
+  $("cmpOut").style.display="none";
+  cStat(CB&&CA?"Both photos ready. Press Score and explain.":"Now add the "+(CB?"after":"before")+" photo.");
+}
+$("fB").addEventListener("change",async e=>{const f=e.target.files[0];if(f?.type.startsWith("image/")){CB=await prep(f);slotSet("phB",CB)}});
+$("fA").addEventListener("change",async e=>{const f=e.target.files[0];if(f?.type.startsWith("image/")){CA=await prep(f);slotSet("phA",CA)}});
+$("useAudit").onclick=async()=>{CB=imgBlob||(S.img?await prep(S.img):await prep(svgBlob()));slotSet("phB",CB)};
+function renderCmp(){
+  const r=CR,b=avg(r.before),a=avg(r.after),d=a-b;
+  $("cB").textContent=f1(b);$("cA").textContent=f1(a);
+  $("cD").textContent=(d>=0?"+":"")+f1(d)+" points";
+  $("cbars").innerHTML=CATS.map(([k,n])=>{const x=r.before[k],y=r.after[k],dd=y-x;
+    return `<div class="cbar"><div class="lab"><span>${n}</span><span>${f1(x)} → ${f1(y)} (${dd>=0?"+":""}${f1(dd)})</span></div><div class="t"><i class="b" style="width:${x*10}%"></i><i class="a" style="width:${y*10}%"></i></div></div>`}).join("");
+  $("changes").innerHTML=r.changes.map((c,j)=>{const dd=CATS.some(([k])=>k===c.category)?r.after[c.category]-r.before[c.category]:null;
+    return `<article><span class="ctag n">${j+1}</span> <span class="ctag">${esc(catName(c.category))}${dd!=null?` ${dd>=0?"+":""}${f1(dd)}`:""}</span><h4>${esc(c.element)}</h4><p><b>Why we added it:</b> ${esc(c.why)}</p><p><b>What it changes:</b> ${esc(c.impact)}</p><p class="who">Helps most: ${esc(c.who)}</p><div class="src" id="src${j}">${c.src?srcHtml(c.src):""}</div></article>`}).join("");
+  $("caveats").textContent=r.caveats.length?"Worth checking: "+r.caveats.join(" "):"";
+  $("peopleText").textContent=r.summary;
+  const ov=$("phA").querySelector(".ov");
+  if(ov)ov.innerHTML=r.changes.map((c,j)=>c.box?`<div class="box" style="left:${c.box[0]*100}%;top:${c.box[1]*100}%;width:${c.box[2]*100}%;height:${c.box[3]*100}%"><b>${j+1}</b></div>`:"").join("");
+  $("cmpOut").style.display="block";
+}
+const srcHtml=s=>/^https:\/\//.test(s.url||"")?`<a href="${esc(s.url)}">${esc(s.title||s.url)}</a><br><span class="who">${esc(s.finding)}</span>`:"";
+$("cmpGo").onclick=async()=>{
+  if(cBusy)return;
+  if(!CB||!CA){cStat("Add both a before and an after photo first.",true);return}
+  cBusy=true;$("cmpGo").disabled=true;
+  cStat("Scoring both photos and working out what changed… about a minute.");
+  try{
+    const cmp=async()=>{let v=await callUrbanAI(CMP_PROMPT,[CB,CA],1500);if(typeof v==="string"){v=JSON.parse(v.slice(v.indexOf("{"),v.lastIndexOf("}")+1))}return v};
+    const [A,B,C]=await Promise.all([audit(CB),audit(CA),cmp()]);
+    const bx=b=>Array.isArray(b)&&b.length===4?b.map(n=>Math.max(0,Math.min(1,+n||0))):null;
+    CR={before:A.scores,after:B.scores,
+      changes:(C.changes||[]).slice(0,8).map(c=>({element:String(c.element||""),category:String(c.category||"other"),why:String(c.why||""),impact:String(c.impact||""),who:String(c.who||""),box:bx(c.box)})),
+      caveats:(C.caveats||[]).map(String).slice(0,4),summary:String(C.summary||"")};
+    renderCmp();$("srcNote").textContent="";
+    cStat("Done. The green numbered boxes on the after photo match the cards below. Positions are approximate.");
+  }catch(e){cStat(e?.code==="rate_limited"?"Usage limit reached. Wait a bit and try again.":(e?.message||"Something went wrong. Try again."),true)}
+  cBusy=false;$("cmpGo").disabled=false;
+};
+$("copyPeople").onclick=()=>{if(!CR)return;
+  const t=`${CR.summary}\n\nUrban design score: ${f1(avg(CR.before))} → ${f1(avg(CR.after))} out of 10\n\nWhat we added and why:\n`+CR.changes.map((c,j)=>`${j+1}. ${c.element}: ${c.why} ${c.impact}`+(c.src&&/^https:/.test(c.src.url)?` (Source: ${c.src.title}, ${c.src.url})`:"")).join("\n");
+  copyText(t,"Summary copied.",$("srcNote"))};
+$("srcGo").onclick=()=>{$("srcNote").textContent="Live web research is not connected in this Cloudflare build. The project includes a verified reference list; check sources before citing them.";};
+
+/* ---------- before/after test ---------- */
+let pairs=[],results={},sel=null,stopFlag=false,running=false,db=null;
+function stats(){
+  const done=pairs.filter(p=>results[p.id]).map(p=>results[p.id]);
+  Object.values(results).forEach(r=>{if(!pairs.some(p=>p.id===r.id))done.push(r)});
+  const per={},all={m:[],b:[],gp:[],gr:[]};
+  CATS.forEach(([k])=>per[k]={m:[],b:[]});
+  done.forEach(r=>CATS.forEach(([k])=>{const m=(r.predicted[k]-r.after[k])**2,b=(r.before[k]-r.after[k])**2;per[k].m.push(m);per[k].b.push(b);all.m.push(m);all.b.push(b);all.gp.push(r.predicted[k]-r.before[k]);all.gr.push(r.after[k]-r.before[k])}));
+  const rm=a=>a.length?Math.sqrt(a.reduce((x,y)=>x+y,0)/a.length):NaN,mn=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+  return {n:done.length,rmse:rm(all.m),base:rm(all.b),gp:mn(all.gp),gr:mn(all.gr),per:Object.fromEntries(CATS.map(([k])=>[k,{m:rm(per[k].m),b:rm(per[k].b)}])),done};
+}
+const pairRmse=r=>Math.sqrt(CATS.reduce((a,[k])=>a+(r.predicted[k]-r.after[k])**2,0)/CATS.length);
+function renderTest(){
+  const s=stats();
+  $("fRmse").textContent=f2(s.rmse);$("fBase").textContent=f2(s.base);
+  $("fGain").textContent=s.n?`+${f1(s.gp)} / +${f1(s.gr)}`:"–";$("fN").textContent=s.n;
+  $("testTitle").textContent=s.n>=3?`The AI's redesigns land ${f1(s.rmse)} points from the real ones, against ${f1(s.base)} if nothing changed`:"How close is the AI's redesign to a real planner's redesign?";
+  const mx=Math.max(1,...CATS.map(([k])=>Math.max(s.per[k].m||0,s.per[k].b||0)));
+  $("cmp").innerHTML=s.n?CATS.map(([k,n])=>`<div class="row"><b>${n}</b><div><div class="ln m"><i style="width:${(s.per[k].m||0)/mx*80}%"></i>${f2(s.per[k].m)} AI redesign</div><div class="ln b"><i style="width:${(s.per[k].b||0)/mx*80}%"></i>${f2(s.per[k].b)} no change</div></div></div>`).join(""):"";
+  const rows=[...pairs.map(p=>({p,r:results[p.id]})),...s.done.filter(r=>!pairs.some(p=>p.id===r.id)).map(r=>({p:{id:r.id,name:r.name,source:r.source},r}))];
+  $("rows").innerHTML=rows.map(({p,r})=>`<tr data-id="${esc(p.id)}"${sel===p.id?' class="sel"':""}><td>${esc(p.name)}</td><td class="num">${r?f1(avg(r.before)):"–"}</td><td class="num">${r?f1(avg(r.predicted)):"–"}</td><td class="num">${r?f1(avg(r.after)):"–"}</td><td class="num">${r?f2(pairRmse(r)):"not run"}</td></tr>`).join("")||`<tr><td colspan="5" class="note">No pairs yet. Add one below.</td></tr>`;
+  const todo=pairs.filter(p=>!results[p.id]&&p.before).length;
+  $("progTxt").textContent=`${pairs.filter(p=>results[p.id]).length} / ${pairs.length}`;
+  $("progBar").style.width=pairs.length?pairs.filter(p=>results[p.id]).length/pairs.length*100+"%":"0";
+  $("runAll").textContent=todo&&s.n?`Run the ${todo} remaining pairs`:"Run test on all pairs";
+  $("runAll").disabled=running||!todo;
+  if(sel)showDetail(sel);
+}
+function showDetail(id){
+  const p=pairs.find(x=>x.id===id)||{id,name:results[id]?.name},r=results[id],d=$("detail");
+  d.style.display="block";
+  d.innerHTML=`<h3 style="font-size:26px">${esc(p.name)}</h3>${p.source?`<p class="note" style="margin:4px 0 0">Photos: ${esc(p.source)}${p.url&&/^https:\/\//.test(p.url)?` · <a href="${esc(p.url)}">source</a>`:""}</p>`:""}
+  ${p.before?`<div class="pics"><figure><img alt="Before" src="${esc(p.before)}"><figcaption>Before</figcaption></figure><figure><img alt="After" src="${esc(p.after)}"><figcaption>After (real planner redesign)</figcaption></figure></div>`:""}
+  ${r?`<div class="bars">${CATS.map(([k,n])=>`<div class="bar"><div class="lab"><span>${n}</span><span>before ${f1(r.before[k])} · AI ${f1(r.predicted[k])} · real ${f1(r.after[k])}</span></div><div class="track"><i class="pre" style="width:${r.predicted[k]*10}%"></i><i class="now" style="width:${r.after[k]*10}%"></i></div></div>`).join("")}</div><p class="note">Dark bar is the real after score, blue is the AI's predicted score for its own redesign.</p><p><b>AI's redesign:</b> ${esc(r.summary)}</p><ul>${(r.interventions||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="note">Not run yet.</p>`}`;
+}
+$("rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(!tr)return;sel=tr.dataset.id;renderTest();$("detail").scrollIntoView({block:"nearest"})});
+
+async function save(doc){results[doc.id]=doc;try{localStorage.setItem("urbanlens-results",JSON.stringify(results));}catch(e){}}
+async function runPair(p){
+  const bb=await prep(p.beforeBlob||await (await fetch(p.before)).blob());
+  const ab=await prep(p.afterBlob||await (await fetch(p.after)).blob());
+  const A=await audit(bb);
+  if(stopFlag)return;
+  const B=await audit(ab);
+  await save({id:p.id,name:p.name,source:p.source||"",before:A.scores,predicted:A.proposal.predicted_scores,after:B.scores,summary:A.proposal.summary,interventions:A.proposal.interventions.map(i=>i.action),at:Date.now()});
+}
+$("runAll").onclick=async()=>{
+  if(running)return;running=true;stopFlag=false;$("stop").disabled=false;renderTest();
+  const todo=pairs.filter(p=>!results[p.id]);let i=0,fail=0;
+  const worker=async()=>{while(!stopFlag&&i<todo.length){const p=todo[i++];
+    $("runMsg").textContent=`Scoring ${p.name}…`;
+    try{await runPair(p);renderTest()}catch(e){
+      if(e?.code==="rate_limited"){stopFlag=true;$("runMsg").textContent="Paused: usage limit reached. Come back later and press Run again; finished pairs are saved.";return}
+      if(e?.code==="not_granted"||e?.code==="no_images"){stopFlag=true;$("runMsg").textContent=e.message||"The AI isn't available here.";return}
+      fail++;}}};
+  await Promise.all([worker(),worker()]);
+  running=false;$("stop").disabled=true;
+  if(!stopFlag)$("runMsg").textContent=fail?`Finished. ${fail} pair(s) failed; press Run again to retry them.`:"Finished. Click a row to see the photos and the AI's redesign.";
+  renderTest();
+};
+$("stop").onclick=()=>{stopFlag=true;$("runMsg").textContent="Stopping after the current pairs…"};
+$("csv").onclick=async()=>{
+  const lines=["pair,name,category,before,ai_predicted,real_after"];
+  stats().done.forEach(r=>CATS.forEach(([k])=>lines.push([r.id,`"${String(r.name).replace(/"/g,'""')}"`,k,r.before[k],r.predicted[k],r.after[k]].join(","))));
+  try{await navigator.clipboard.writeText(lines.join("\n"));$("runMsg").textContent="Copied. Paste it into a spreadsheet."}catch{$("runMsg").textContent="Couldn't copy here."}
+};
+let armed=false;
+$("reset").onclick=async()=>{
+  if(!armed){armed=true;$("reset").textContent="Press again to delete all saved results";setTimeout(()=>{armed=false;$("reset").textContent="Clear saved results"},4000);return}
+  armed=false;$("reset").textContent="Clear saved results";
+  results={};try{localStorage.removeItem("urbanlens-results")}catch(e){};sel=null;$("detail").style.display="none";renderTest();
+};
+$("pAdd").onclick=()=>{
+  const b=$("pBefore").files[0],a=$("pAfter").files[0],n=$("pName").value.trim()||"My pair";
+  if(!b||!a){$("runMsg").textContent="Pick both a before and an after photo.";return}
+  const id="u-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+"-"+(b.size%9973);
+  pairs.push({id,name:n,source:"Your upload",beforeBlob:b,afterBlob:a,before:URL.createObjectURL(b),after:URL.createObjectURL(a)});
+  $("pName").value="";$("pBefore").value="";$("pAfter").value="";
+  $("runMsg").textContent=`Added "${n}". Press Run to score it.`;renderTest();
+};
+
+$("rubricList").innerHTML=CATS.map(([k,n])=>`<li><b>${n}:</b> ${esc(RUB[k])}</li>`).join("");
+
+
+/* ---------- prototype demo ---------- */
+const DEMO={
+  hyd:[
+    {id:"hyd-king-koti-road",name:"King Koti Road",before:"data/hyd/king-koti-road.jpg",ai:"data/hyd/king-koti-road-ai.jpg",aiTrained:"data/hyd/king-koti-road-trained.jpg",note:"After training, the redesign looks like a real street photo and keeps more of King Koti Road: the shop shutters and building on the left and the big tree on the right stay, and it adds a tree-lined walkway, a green cycle lane, a zebra crossing and street lamps.",
+     ask:"add raised paved footpaths with kerbs on both sides, plant a row of shade trees in planting strips, add street lamps, remove the overhead wires, add a zebra crossing and a green cycle lane",
+     credit:"King Koti Road: adbh266, CC BY-SA 4.0"},
+    {id:"hyd-street-morning",name:"A main road in the morning",before:"data/hyd/street-morning.jpg",ai:"data/hyd/street-morning-ai.jpg",aiTrained:"data/hyd/street-morning-trained.jpg",note:"Both versions drew a different street here instead of editing this one. Training made it look more like a real photo, but this street still needs more training data from Indian roads.",
+     ask:"add wide raised footpaths with shade trees and grass verges on both sides, a zebra crossing with a pedestrian refuge island, benches, street lamps and a dedicated bus lane",
+     credit:"Hyderabad street, mornings: thotfulspot, CC BY 2.0"},
+    {id:"hyd-abids",name:"Abids",before:"data/hyd/abids.jpg",ai:"data/hyd/abids-ai.jpg",aiTrained:"data/hyd/abids-trained.jpg",note:"After training, it keeps more of the real Abids layout: the road on the right, the shops and the store sign on the right side. It removes the parked cars and adds a wide paved walkway, young trees, bollards and a cycle lane.",
+     ask:"remove the parked cars, narrow the road, widen the footpaths with paving, plant street trees, add bollards, benches and a cycle lane",
+     credit:"Abids Hyderabad Street: Kasubabu, CC BY-SA 4.0"}
+  ],
+  user:[
+    {id:"user-street-1",name:"Busy market street",before:"data/user/street-1.png",aiTrained:"data/user/street-1-redesign.jpg",note:"The trained model added most of what was asked for: a wide, level paved footpath with yellow tactile paving, drain covers along the kerb, young trees in tree grates, canopied vendor stalls and a zebra crossing. But it didn't keep this street. The buildings, signs, people and auto-rickshaws were swapped for a different-looking street, and it copied the photo's watermark as a blurry logo. The median refuge and the auto-rickshaw bay are missing.",
+     ask:"replace the broken left edge, puddles and litter with a wide, level, paved footpath with a clean kerb, covered drains, tactile paving and kerb ramps, add a row of young shade trees in tree grates, canopied vendor stalls with benches and bins, paint a bold zebra crossing with a small median refuge across the road, and mark narrower traffic lanes with a separate auto-rickshaw bay on the right, keeping the buildings, signs, vehicles' general positions and camera angle unchanged",
+     credit:"Alamy stock image (watermarked), used for testing only"}
+  ],
+  test:[
+    {id:"urbi-0064",name:"Ferenciek tere, Budapest",ask:"raise the sunken road to street level and remove the concrete retaining walls, add wide stone footpaths, young street trees, benches, street lamps and a cafe terrace with umbrellas"},
+    {id:"urbi-1378",name:"Jose Ma. Morelos y Pavon, San Luis Potosi",ask:"remove the parked cars, plant a row of trees on both sides, widen the footpaths and narrow the road"},
+    {id:"urbi-0298",name:"Hwaseomun-ro, Suwon",ask:"calm the traffic to 30 km/h with coloured paving, add street trees, planters and wider footpaths"},
+    {id:"urbi-0130",name:"Bulevardul Ion C. Bratianu, Bucharest",ask:"stop cars parking on the footpath, add a cafe terrace with planters, greenery and bollards"},
+    {id:"urbi-1027",name:"Asakusabashi, Tokyo",ask:"add patterned paved footpaths on both sides, plant flowering street trees and narrow the road"},
+    {id:"urbi-0343",name:"Rue du N, Brussels",ask:"narrow the road, widen the footpaths with cobbles, plant trees and add bollards and crossings"},
+    {id:"urbi-1340",name:"Avenida Oaxaca, Puebla",ask:"widen the pedestrian space at the junction with planters, bollards, bike parking and new crossings"}
+  ]
+};
+const fig=(src,cap,alt)=>src?`<figure><img loading="lazy" src="${src}" alt="${esc(alt)}"><figcaption>${cap}</figcaption></figure>`:`<figure><div class="pending">Our model is drawing this one now. It will appear here soon.</div><figcaption>${cap}</figcaption></figure>`;
+function demoCard(p,kind){
+  const ai=kind==="test"?`data/ai/${p.id}-ai.jpg`:kind==="hyd"?p.ai:null;
+  const before=kind==="test"?`data/pairs/${p.id}-before.jpg`:p.before;
+  const real=kind==="test"?`data/pairs/${p.id}-after.jpg`:null;
+  return `<article class="dcard" data-id="${p.id}">
+    <div class="head"><h4>${esc(p.name)}</h4></div>
+    ${fig(before,"<b>Before</b>",p.name+", before")}
+    ${ai?fig(ai,kind==="hyd"?"<b>Before training</b>: our model drew a different street":"<b>AI redesign</b> by our model",p.name+", AI redesign"):""}
+    ${p.aiTrained?fig(p.aiTrained,"<b>AI redesign after training</b> on 32 real renovations",p.name+", AI redesign after training"):""}
+    ${real?fig(real,"<b>Real redesign</b> built by planners",p.name+", real redesign"):""}
+    ${p.note?`<p class="ask"><b>Note:</b> ${esc(p.note)}</p>`:""}
+    <p class="ask">Instruction given to the model: <q>Redesign this street for people and sustainability: ${esc(p.ask)}.</q></p>
+    <div class="acts">
+      <button class="ghost" data-act="audit" data-src="${before}">Audit this street</button>
+      ${ai?`<button ${p.aiTrained?'class="ghost" ':''}data-act="explain" data-b="${before}" data-a="${ai}">Score and explain the AI redesign</button>`:""}
+      ${p.aiTrained?`<button data-act="explain" data-b="${before}" data-a="${p.aiTrained}">Score and explain the trained redesign</button>`:""}
+    </div>
+  </article>`;
+}
+const SHOW_HYD=new Set(["hyd-king-koti-road"]),SHOW_TEST=new Set(["urbi-0064","urbi-0130","urbi-1340"]);
+function renderDemo(){
+  $("dHyd").innerHTML=DEMO.hyd.filter(p=>SHOW_HYD.has(p.id)).map(p=>demoCard(p,"hyd")).join("");
+  $("dTest").innerHTML=DEMO.test.filter(p=>SHOW_TEST.has(p.id)).map(p=>demoCard(p,"test")).join("");
+  $("dUser").innerHTML="";$("dUser").closest(".dgroup").hidden=true;
+  $("dCredit").textContent="Hyderabad photo from Wikimedia Commons: "+DEMO.hyd.filter(p=>SHOW_HYD.has(p.id)).map(p=>p.credit).join("; ")+". Renovated streets: Urb-i Before | After archive (urb-i.com), images from Google Street View.";
+}
+async function urlBlob(u){const r=await fetch(u);if(!r.ok)throw new Error("Couldn't load "+u);return r.blob()}
+$("demo").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  try{
+    if(b.dataset.act==="audit"){
+      S.img=null;
+      const sb=await urlBlob(b.dataset.src);await setFile(new File([sb],"street"+(sb.type==="image/png"?".png":".jpg"),{type:sb.type||"image/jpeg"}));
+      for(let i=0;i<30&&!S.img;i++)await new Promise(r=>setTimeout(r,100));
+      $("audit").scrollIntoView({behavior:"smooth"});
+      $("go").click();
+    }else{
+      CB=await prep(await urlBlob(b.dataset.b));slotSet("phB",CB);
+      CA=await prep(await urlBlob(b.dataset.a));slotSet("phA",CA);
+      $("compare").scrollIntoView({behavior:"smooth"});
+      $("cmpGo").click();
+    }
+  }catch(err){b.textContent="Couldn't load this photo. Try again."}
+});
+renderDemo();
+
+async function boot(d){
+  if(d?.result){S.result=d.result;S.img=d.img||null;S.layer=d.layer||"issues"}
+  renderAudit();
+  try{const r=await fetch("data/pairs.json");if(r.ok){const j=await r.json();pairs=j.pairs.map(p=>({...p,before:"data/"+p.before,after:"data/"+p.after}));$("credits").textContent="Test photos: "+(j.credits||"")}}catch(e){}
+  $("runMsg").textContent=pairs.length?`${pairs.length} renovated streets loaded.`:"The renovated-street dataset hasn't been added yet. You can add your own pairs below.";
+  renderTest();
+  try{results=JSON.parse(localStorage.getItem("urbanlens-results")||"{}");}catch(e){results={};}
+  renderTest();
+}
+boot({});
+}
+</script>
+<script src="js/lenses.js"></script>
+</body>
+</html>
